@@ -5,7 +5,13 @@
 <meta name="theme-color" content="#8b1827"><meta name="description" content="500 новогодних подарков для любимых от Юльки-джулочки: идеи, подбор по бюджету, волшебный рандом и свой подарочный бокс.">
 <title>500 идей для подарка · jul_o4ka</title>
 <script>
-if(new URLSearchParams(location.search).get('app')==='telegram')document.documentElement.classList.add('telegram-app');
+const telegramEntry=new URLSearchParams(location.search).get('app')==='telegram';
+if(telegramEntry){
+  const telegramSdk=document.createElement('script');
+  telegramSdk.src='https://telegram.org/js/telegram-web-app.js?65';
+  telegramSdk.addEventListener('load',()=>window.Telegram?.WebApp?.ready?.());
+  document.head.append(telegramSdk);
+}
 </script>
 <style>
 @font-face {
@@ -179,7 +185,6 @@ body.no-motion .cta-garland i{animation:none;opacity:.8;box-shadow:0 0 5px 1px c
 @media print{.cta-garland{display:none!important}}
 
 .gift-price .price-condition,.favorite-price .price-condition{color:var(--muted);font:11px/1.35 var(--sans);font-weight:600}.add-btn:disabled,.favorite-actions button:disabled{opacity:.42;cursor:default}
-.telegram-app #gate{display:none}
 </style>
 </head>
 <body class="locked"><noscript><div style="position:fixed;inset:auto 15px 15px;z-index:200;background:#fff8ee;color:#8b1827;padding:20px;border:2px solid #8b1827;font:16px/1.5 Arial">Открой этот HTML-файл в браузере с включённым JavaScript. Предпросмотр вложений в мессенджере может не запускать фильтры, корзину и подарки.</div></noscript>
@@ -507,7 +512,15 @@ $('#shareButton').onclick=()=>{
   $('#shareDialog').showModal();
 };
 $('#copyShare').onclick=()=>copyText($('#shareText').value,'Ссылка скопирована');
-let gateStarted=false,unlockDeadline=0,gateTimer;function startGate(){if(gateStarted)return;gateStarted=true;unlockDeadline=Date.now()+5000;$('#gateButtonText').textContent='Твоя подборка открывается';$('#countdown').hidden=false;$('#gateNote').innerHTML='Спасибо, что заглянула! Возвращайся сюда —<br>сейчас откроются все подарки.';gateTick();gateTimer=setInterval(gateTick,200)}function gateTick(){const remaining=Math.max(0,Math.ceil((unlockDeadline-Date.now())/1000));$('#countdown').textContent=remaining;if(remaining<=0){clearInterval(gateTimer);unlock()}}function unlock(){if($('#gate').hidden)return;$('#main').hidden=false;$('#main').inert=false;document.body.classList.remove('locked');$('#gate').classList.add('opening');setTimeout(()=>{$('#gate').hidden=true;window.scrollTo(0,0);$('#home h1').setAttribute('tabindex','-1');$('#home h1').focus({preventScroll:true})},reducedMotion?0:800)}$('#gate').addEventListener('click',e=>{if(e.target.closest('[data-ig]'))startGate()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&gateStarted)gateTick()});
+let gateStarted=false,unlockDeadline=0,gateTimer;function startGate(){if(gateStarted)return;gateStarted=true;unlockDeadline=Date.now()+5000;$('#gateButtonText').textContent='Твоя подборка открывается';$('#countdown').hidden=false;$('#gateNote').innerHTML='Спасибо, что заглянула! Возвращайся сюда —<br>сейчас откроются все подарки.';gateTick();gateTimer=setInterval(gateTick,200)}function gateTick(){const remaining=Math.max(0,Math.ceil((unlockDeadline-Date.now())/1000));$('#countdown').textContent=remaining;if(remaining<=0){clearInterval(gateTimer);unlock()}}function unlock(){if($('#gate').hidden)return;$('#main').hidden=false;$('#main').inert=false;document.body.classList.remove('locked');$('#gate').classList.add('opening');setTimeout(()=>{$('#gate').hidden=true;window.scrollTo(0,0);$('#home h1').setAttribute('tabindex','-1');$('#home h1').focus({preventScroll:true})},reducedMotion?0:800)}$('#gate').addEventListener('click',e=>{
+  const link=e.target.closest('a[data-ig]');
+  if(!link)return;
+  const webApp=telegramEntry?window.Telegram?.WebApp:null;
+  if(webApp?.platform&&webApp.platform!=='unknown'&&typeof webApp.openLink==='function'){
+    try{webApp.openLink(link.href);e.preventDefault()}catch{}
+  }
+  if(!telegramEntry||link.id==='gateButton')startGate();
+});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&gateStarted)gateTick()});
 const canvas=$('#snow'),ctx=canvas.getContext('2d');
 let reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches||storage.get('motion',true)===false;
 let snowflakes=[],snowFrame=0,lastSnowTime=0;
@@ -574,12 +587,6 @@ $('#favoritesDialog').addEventListener('click',e=>{
 syncFavoritesUi();
 
 renderCatalog();saveCart();
-if(document.documentElement.classList.contains('telegram-app')){
-  $('#gate').hidden=true;
-  $('#main').hidden=false;
-  $('#main').inert=false;
-  document.body.classList.remove('locked');
-}
 
 </script>
 </body>
